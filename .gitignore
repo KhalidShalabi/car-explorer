@@ -1,0 +1,25 @@
+# Build artifacts
+bin/
+obj/
+dist/
+publish/
+/app/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Node
+**/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+
+# Angular build cache
+/.angular/cache

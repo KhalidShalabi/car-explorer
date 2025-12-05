@@ -1,0 +1,107 @@
+<div class="page">
+  <header class="hero text-center text-light">
+    <div class="container">
+      <p class="eyebrow text-uppercase fw-semibold mb-2">NHTSA vehicle data</p>
+      <h1 class="display-5 fw-semibold mb-3">{{ title }}</h1>
+      <p class="lead text-light opacity-75">
+        Pick a make and model year to see available vehicle types and models pulled live from the NHTSA API.
+      </p>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Search criteria</h5>
+
+            <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+              {{ errorMessage }}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Make</label>
+              <select
+                class="form-select"
+                [(ngModel)]="selectedMakeId"
+                (change)="onMakeChange()"
+                [disabled]="loadingMakes"
+              >
+                <option [ngValue]="null">Select a make</option>
+                <option *ngFor="let make of makes" [ngValue]="make.id">
+                  {{ make.name }}
+                </option>
+              </select>
+              <div class="form-text text-muted" *ngIf="loadingMakes">Loading makes...</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Vehicle type</label>
+              <select
+                class="form-select"
+                [(ngModel)]="selectedVehicleType"
+                [disabled]="!selectedMakeId || loadingTypes"
+              >
+                <option [ngValue]="null">Select a type</option>
+                <option *ngFor="let type of vehicleTypes" [ngValue]="type.name">
+                  {{ type.name }}
+                </option>
+              </select>
+              <div class="form-text text-muted" *ngIf="loadingTypes">Fetching types for this make...</div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Model year</label>
+              <input
+                type="number"
+                min="1900"
+                max="2100"
+                class="form-control"
+                [(ngModel)]="selectedYear"
+                placeholder="e.g., 2020"
+              />
+            </div>
+
+            <button class="btn btn-primary w-100" (click)="searchModels()" [disabled]="loadingModels">
+              <span *ngIf="loadingModels" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Show models
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h5 class="card-title mb-0">Results</h5>
+              <span class="badge bg-secondary text-uppercase" *ngIf="models.length">{{ models.length }} found</span>
+            </div>
+
+            <div *ngIf="loadingModels" class="text-center py-5">
+              <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+              <p class="mb-0">Loading models...</p>
+            </div>
+
+            <div *ngIf="!loadingModels && models.length === 0" class="text-muted">
+              Choose a make, vehicle type, and year to see matching models.
+            </div>
+
+            <div *ngIf="!loadingModels && models.length" class="results-grid">
+              <div class="result-card" *ngFor="let model of models">
+                <div class="d-flex align-items-start gap-3">
+                  <div class="icon-circle" aria-hidden="true">M</div>
+                  <div>
+                    <div class="fw-semibold">{{ model.modelName }}</div>
+                    <div class="text-muted small">{{ model.makeName }} · #{{ model.modelId }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

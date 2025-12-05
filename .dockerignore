@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/bin
+**/obj
+*.user
+*.suo
+.vs
+.vscode
+Dockerfile
+docker-compose.yml
+*.mdf
+*.ldf
+*.env
