@@ -1,4 +1,5 @@
 <div class="page">
+  <p-toast position="top-right"></p-toast>
   <header class="hero text-center text-light">
     <div class="container">
       <p class="eyebrow text-uppercase fw-semibold mb-2">NHTSA vehicle data</p>
@@ -22,17 +23,20 @@
 
             <div class="mb-3">
               <label class="form-label">Make</label>
-              <select
-                class="form-select"
+              <p-dropdown
+                [options]="displayedMakes"
+                optionLabel="name"
+                optionValue="id"
+                [filter]="true"
+                filterBy="name"
+                (onFilter)="onMakeFilter($event.filter)"
+                [showClear]="true"
+                placeholder="Select a make"
                 [(ngModel)]="selectedMakeId"
-                (change)="onMakeChange()"
+                (onChange)="onMakeChange()"
                 [disabled]="loadingMakes"
-              >
-                <option [ngValue]="null">Select a make</option>
-                <option *ngFor="let make of makes" [ngValue]="make.id">
-                  {{ make.name }}
-                </option>
-              </select>
+                [style]="{ width: '100%' }"
+              ></p-dropdown>
               <div class="form-text text-muted" *ngIf="loadingMakes">Loading makes...</div>
             </div>
 
@@ -67,6 +71,9 @@
               <span *ngIf="loadingModels" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
               Show models
             </button>
+            <button class="btn btn-outline-secondary w-100 mt-2" type="button" (click)="reset()" [disabled]="loadingModels">
+              Reset
+            </button>
           </div>
         </div>
       </div>
@@ -85,7 +92,8 @@
             </div>
 
             <div *ngIf="!loadingModels && models.length === 0" class="text-muted">
-              Choose a make, vehicle type, and year to see matching models.
+              Choose a make, vehicle type, and year to see matching models. If nothing shows up, try another
+              type or year.
             </div>
 
             <div *ngIf="!loadingModels && models.length" class="results-grid">

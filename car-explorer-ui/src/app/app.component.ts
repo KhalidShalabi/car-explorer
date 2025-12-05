@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MessageService } from 'primeng/api';
+import { DropdownModule } from 'primeng/dropdown';
+import { ToastModule } from 'primeng/toast';
 import { finalize } from 'rxjs';
 import { VehicleMake, VehicleModel, VehicleType } from './models/vehicle';
 import { VehicleApiService } from './services/vehicle-api.service';
@@ -8,13 +11,16 @@ import { VehicleApiService } from './services/vehicle-api.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DropdownModule, ToastModule],
+  providers: [MessageService],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
   title = 'Car Explorer';
   makes: VehicleMake[] = [];
+  makeFilterTerm = '';
+  private readonly defaultVisibleMakes = 50;
   vehicleTypes: VehicleType[] = [];
   models: VehicleModel[] = [];
 
@@ -27,7 +33,7 @@ export class AppComponent implements OnInit {
   loadingModels = false;
   errorMessage = '';
 
-  constructor(private api: VehicleApiService) {}
+  constructor(private api: VehicleApiService, private messages: MessageService) {}
 
   ngOnInit(): void {
     this.fetchMakes();
@@ -59,8 +65,20 @@ export class AppComponent implements OnInit {
       .pipe(finalize(() => (this.loadingTypes = false)))
       .subscribe({
         next: types => (this.vehicleTypes = types),
-        error: () => (this.errorMessage = 'Failed to load vehicle types.')
+        error: () => this.handleError('Failed to load vehicle types.')
       });
+  }
+
+  onMakeFilter(term: string): void {
+    this.makeFilterTerm = term ?? '';
+  }
+
+  get displayedMakes(): VehicleMake[] {
+    const term = this.makeFilterTerm.trim().toLowerCase();
+    if (!term) {
+      return this.makes.slice(0, this.defaultVisibleMakes);
+    }
+    return this.makes.filter(m => m.name.toLowerCase().includes(term));
   }
 
   searchModels(): void {
@@ -78,7 +96,22 @@ export class AppComponent implements OnInit {
       .pipe(finalize(() => (this.loadingModels = false)))
       .subscribe({
         next: models => (this.models = models),
-        error: () => (this.errorMessage = 'Failed to load models. Please try again.')
+        error: () => this.handleError('Failed to load models. Please try again.')
       });
+  }
+
+  reset(): void {
+    this.selectedMakeId = null;
+    this.selectedVehicleType = null;
+    this.selectedYear = null;
+    this.vehicleTypes = [];
+    this.models = [];
+    this.makeFilterTerm = '';
+    this.errorMessage = '';
+  }
+
+  private handleError(message: string): void {
+    this.errorMessage = message;
+    this.messages.add({ severity: 'error', summary: 'Error', detail: message, life: 4000 });
   }
 }

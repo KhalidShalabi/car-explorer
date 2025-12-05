@@ -7,7 +7,7 @@ COPY car-explorer-ui/ .
 RUN npm run build
 
 # Build and publish API + static client
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 COPY CarExplorer.sln .
@@ -19,7 +19,7 @@ COPY --from=client-build /app/client/dist/car-explorer-ui/browser/ src/Server/Ca
 RUN dotnet publish src/Server/CarExplorer.Api/CarExplorer.Api.csproj -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime image
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
