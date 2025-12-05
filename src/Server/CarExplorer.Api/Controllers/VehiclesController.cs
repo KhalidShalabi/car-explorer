@@ -22,7 +22,7 @@ public class VehiclesController(INhtsaClient client, ILogger<VehiclesController>
     public async Task<ActionResult<IReadOnlyList<VehicleTypeDto>>> GetVehicleTypes(int makeId, CancellationToken cancellationToken)
     {
         if (makeId <= 0) return BadRequest("makeId must be positive.");
-
+ 
         var types = await _client.GetVehicleTypesAsync(makeId, cancellationToken);
         return Ok(types);
     }
